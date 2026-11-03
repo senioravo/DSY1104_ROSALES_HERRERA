@@ -34,6 +34,20 @@ Una aplicación web moderna y profesional para la pastelería "Mil Sabores", con
 
 ---
 
+## Este repositorio
+
+Es el frontend de Mil Sabores. El backend (gateway, BFF, catálogo, ventas y el administrador de RabbitMQ) está en el otro repositorio, `Backend_MilSabores_Rosales_Herrera`.
+
+El login no es un usuario local. El botón **Iniciar sesión con Microsoft** (`src/components/auth/MicrosoftAuthButton.jsx`) entra por Entra ID. Después, las llamadas al API Gateway salen con `Authorization: Bearer`. En desarrollo el gateway es `http://localhost:8080/api` si no se define `VITE_API_GATEWAY_URL`. En Vercel, sin esa variable, el front llama a `/api` y las funciones de `api/` reenvían a `BACKEND_URL`.
+
+```bash
+npm install
+cp .env.example .env.local   # completar VITE_AZURE_* ; no subir .env.local
+npm run dev                  # http://localhost:5173
+```
+
+Las variables están en `.env.example`: `VITE_AZURE_TENANT_ID`, `VITE_AZURE_CLIENT_ID`, `VITE_AZURE_AUTHORITY` y `VITE_AZURE_API_SCOPE`. Tienen que coincidir con la App Registration de Azure y con el backend.
+
 ## ✨ Características Principales
 
 ### 🚀 React Router Loaders
@@ -55,7 +69,7 @@ Una aplicación web moderna y profesional para la pastelería "Mil Sabores", con
 - **Catálogo de productos** con filtros y categorías
 - **Personalizador de tortas** interactivo
 - **Carrito de compras** funcional
-- **Sistema de autenticación** con localStorage
+- **Inicio de sesión con Microsoft Entra ID** (OAuth 2.0 / OpenID Connect, MSAL). Las llamadas al backend llevan el JWT en `Authorization`
 - **Formulario de contacto** con validación
 
 ---
