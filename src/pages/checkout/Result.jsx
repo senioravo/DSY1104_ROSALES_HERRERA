@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CheckCircleFill, XCircleFill } from 'react-bootstrap-icons';
 import { cartService } from '../../services/cartService';
+import { avisosKafkaService } from '../../services/avisosKafkaService';
 import './Result.css';
 
 export default function CheckoutResult() {
@@ -9,6 +10,7 @@ export default function CheckoutResult() {
     const navigate = useNavigate();
     const [status, setStatus] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [avisos, setAvisos] = useState({ notificaciones: [], auditoria: [] });
     const ventaId = searchParams.get('ventaId');
     const statusParam = searchParams.get('status');
     
@@ -32,6 +34,39 @@ export default function CheckoutResult() {
         
         processResult();
     }, [statusParam]);
+
+    useEffect(() => {
+        if (!ventaId) {
+            return undefined;
+        }
+        let activo = true;
+        let intentos = 0;
+        let timer;
+
+        const cargarAvisos = async () => {
+            intentos += 1;
+            try {
+                const [notificaciones, auditoria] = await Promise.all([
+                    avisosKafkaService.notificaciones(ventaId),
+                    avisosKafkaService.auditoria(ventaId),
+                ]);
+                if (activo) {
+                    setAvisos({ notificaciones, auditoria });
+                }
+            } catch (error) {
+                console.error('No se pudieron leer los avisos de Kafka', error);
+            }
+            if (activo && intentos < 15) {
+                timer = setTimeout(cargarAvisos, 2000);
+            }
+        };
+
+        cargarAvisos();
+        return () => {
+            activo = false;
+            clearTimeout(timer);
+        };
+    }, [ventaId]);
     
     if (loading) {
         return (
@@ -59,6 +94,7 @@ export default function CheckoutResult() {
                         <p className="result-subtext">
                             Recibirás un correo electrónico con los detalles de tu compra.
                         </p>
+                        <AvisosLeidos avisos={avisos} visible={Boolean(ventaId)} />
                         <div className="button-group">
                             <button 
                                 className="btn btn-primary btn-lg"
@@ -84,6 +120,7 @@ export default function CheckoutResult() {
                         <p className="result-subtext">
                             Puedes intentar nuevamente con otro método de pago o contactar con tu banco.
                         </p>
+                        <AvisosLeidos avisos={avisos} visible={Boolean(ventaId)} />
                         <div className="button-group">
                             <button 
                                 className="btn btn-primary btn-lg"
@@ -101,6 +138,30 @@ export default function CheckoutResult() {
                     </div>
                 )}
             </div>
+        </div>
+    );
+}
+
+function AvisosLeidos({ avisos, visible }) {
+    if (!visible) {
+        return null;
+    }
+    const filas = [...avisos.notificaciones, ...avisos.auditoria];
+    return (
+        <div className="kafka-avisos">
+            <p className="kafka-avisos-titulo">Avisos que Kafka ya dejó registrados</p>
+            {filas.length === 0 ? (
+                <p className="kafka-avisos-vacio">Esperando a que los consumidores lean la venta.</p>
+            ) : (
+                <ul>
+                    {avisos.notificaciones.map((fila) => (
+                        <li key={`n-${fila.id}`}>Notificación: {fila.resumen}</li>
+                    ))}
+                    {avisos.auditoria.map((fila) => (
+                        <li key={`a-${fila.id}`}>Auditoría: {fila.resumen}</li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 }

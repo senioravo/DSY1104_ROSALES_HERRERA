@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 
 const adminLinks = [
+    { to: '/admin/avisos', title: 'Avisos de Kafka', desc: 'Lo que guardaron los grupos notificacion y auditoria' },
     { to: '/test-usuarios', title: 'Usuarios (API)', desc: 'Listar y probar usuario-service / Neon' },
     { to: '/test-productos', title: 'Productos (API)', desc: 'CRUD y pruebas de catálogo' },
     { to: '/test-carrito', title: 'Carritos (API)', desc: 'Pruebas carrito-service' },

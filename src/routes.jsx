@@ -31,6 +31,7 @@ import ErrorBoundary from "./components/common/ErrorBoundary";
 import { withMsalGuard } from "./components/auth/withMsalGuard";
 import { CLIENTE_ACCESS, ADMIN_ACCESS, SUPERVISOR_ACCESS } from "./config/appRoles";
 import AdminPanel from './pages/admin/index';
+import AvisosKafka from './pages/admin/AvisosKafka';
 import SupervisorPanel from './pages/supervisor/index';
 
 const ProtectedCheckout = withMsalGuard(Checkout, { roles: CLIENTE_ACCESS });
@@ -39,6 +40,7 @@ const ProtectedPersonaliza = withMsalGuard(PersonalizaTuTorta, { roles: CLIENTE_
 const ProtectedMensajes = withMsalGuard(MensajesContacto);
 
 const ProtectedAdminPanel = withMsalGuard(AdminPanel, { roles: ADMIN_ACCESS });
+const ProtectedAvisosKafka = withMsalGuard(AvisosKafka, { roles: ADMIN_ACCESS });
 const ProtectedSupervisorPanel = withMsalGuard(SupervisorPanel, { roles: SUPERVISOR_ACCESS });
 const ProtectedTestIndex = withMsalGuard(TestIndex, { roles: ADMIN_ACCESS });
 const ProtectedTestProductos = withMsalGuard(TestProductos, { roles: ADMIN_ACCESS });
@@ -107,6 +109,10 @@ export const router = createBrowserRouter([
             {
                 path: 'admin',
                 Component: ProtectedAdminPanel
+            },
+            {
+                path: 'admin/avisos',
+                Component: ProtectedAvisosKafka
             },
             {
                 path: 'supervisor',
