@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CheckCircleFill, XCircleFill } from 'react-bootstrap-icons';
 import { cartService } from '../../services/cartService';
+import KafkaStreamStatus from '../../components/common/KafkaStreamStatus';
 import './Result.css';
 
 export default function CheckoutResult() {
@@ -59,6 +60,7 @@ export default function CheckoutResult() {
                         <p className="result-subtext">
                             Recibirás un correo electrónico con los detalles de tu compra.
                         </p>
+                        <KafkaStreamStatus ventaId={ventaId} />
                         <div className="button-group">
                             <button 
                                 className="btn btn-primary btn-lg"

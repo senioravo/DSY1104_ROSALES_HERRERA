@@ -1,0 +1,51 @@
+.kafka-stream-status {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e5e5;
+    text-align: left;
+}
+
+.kafka-stream-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 0.75rem;
+}
+
+.kafka-stream-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.kafka-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.kafka-item.done {
+    color: #28a745;
+}
+
+.kafka-item.pending {
+    color: #888;
+}
+
+.kafka-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #f0ad4e;
+    animation: kafka-pulse 1.2s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+@keyframes kafka-pulse {
+    0%, 100% { opacity: 0.4; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1); }
+}
