@@ -2,7 +2,7 @@
  * Equivalente en React al MsalInterceptor (Angular):
  * obtiene access_token de Entra (scope access_as_user) y lo envía como Bearer al API Gateway.
  */
-import { InteractionRequiredAuthError } from '@azure/msal-browser';
+import { BrowserAuthError, BrowserAuthErrorCodes, InteractionRequiredAuthError } from '@azure/msal-browser';
 import { getMsalInstance } from '../config/msalInstance';
 import { apiTokenRequest } from '../config/msalConfig';
 import API_CONFIG from '../config/api.config';
@@ -48,7 +48,15 @@ export async function acquireApiAccessToken() {
         });
         return result.accessToken;
     } catch (error) {
-        if (error instanceof InteractionRequiredAuthError) {
+        // El renovado silencioso vía iframe oculto puede colgarse (cookies de
+        // terceros bloqueadas a login.microsoftonline.com) y MSAL lo reporta
+        // como BrowserAuthError "timed_out", no como InteractionRequiredAuthError.
+        // En ambos casos la salida es la misma: pedir el token de forma interactiva.
+        const necesitaInteraccion =
+            error instanceof InteractionRequiredAuthError ||
+            (error instanceof BrowserAuthError && error.errorCode === BrowserAuthErrorCodes.timedOut);
+
+        if (necesitaInteraccion) {
             await instance.acquireTokenRedirect({
                 ...apiTokenRequest,
                 account,
